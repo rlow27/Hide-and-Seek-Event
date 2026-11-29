@@ -20,7 +20,7 @@ input{width:56px}
 .tr{justify-content:space-between;border-bottom:1px solid var(--bd);padding:4px 0}
 .mut{color:var(--mut);font-size:13px}
 #grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.cell{aspect-ratio:1;padding:0;font-size:13px;font-weight:600;color:#111;border:2px solid transparent}
+.cell{aspect-ratio:1;padding:0;font-size:13px;font-weight:600;color:#111;background:var(--bg);border:2px solid var(--bd)}
 .cell.e{background:var(--bd)!important;color:var(--mut)}
 .cell.h{background:#e0a21b!important;color:#111}
 .cell.best{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
@@ -60,7 +60,7 @@ input{width:56px}
 </main>
 <script>
 const R=6,C=7,N=R*C;
-let cells=new Array(N).fill(0),tr=[{w:2,h:2,n:1}],mode=1,prob=null,best=[];
+let cells=new Array(N).fill(0),tr=[],mode=1,prob=null,best=[];
 const $=id=>document.getElementById(id);
 
 function addT(w,h){
