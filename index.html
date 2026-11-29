@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Treasure Hunt Solver 7×6</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f4f5f7;--card:#fff;--tx:#1b1e24;--mut:#6b7280;--bd:#d9dce2;--ac:#2f6fed;--acx:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#15171c;--card:#1f232b;--tx:#e8eaee;--mut:#9aa1ad;--bd:#343a46;--ac:#5b8def;--acx:#0b0d12}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0 0 12px}h2{font-size:15px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+button,input{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 10px}
+button{cursor:pointer}button.on,button.pri{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+input{width:56px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.tr{justify-content:space-between;border-bottom:1px solid var(--bd);padding:4px 0}
+.mut{color:var(--mut);font-size:13px}
+#grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cell{aspect-ratio:1;padding:0;font-size:13px;font-weight:600;color:#111;border:2px solid transparent}
+.cell.e{background:var(--bd)!important;color:var(--mut)}
+.cell.h{background:#e0a21b!important;color:#111}
+.cell.best{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+#msg{min-height:20px;margin-top:8px}
+.lang{display:flex;gap:6px;margin:0 0 12px}.lang a{padding:4px 12px;border:1px solid var(--bd);border-radius:8px;color:var(--tx);text-decoration:none;font-size:13px}.lang a.cur{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+</style>
+</head>
+<body>
+<main>
+<h1>⛏️ Treasure Hunt Solver · 7×6</h1>
+<div class="lang"><a class="cur">Español</a><a href="en/" target="_top">English</a></div>
+
+<div class="card">
+<h2>Figuras de la etapa</h2>
+<div id="list"></div>
+<div class="row">
+<span class="mut">Rápidos:</span>
+<button data-q="1x2">1×2</button><button data-q="1x3">1×3</button><button data-q="2x2">2×2</button><button data-q="2x3">2×3</button><button data-q="3x3">3×3</button>
+</div>
+<div class="row">
+<input id="w" type="number" min="1" max="7" value="1" aria-label="Ancho"> ×
+<input id="h" type="number" min="1" max="7" value="1" aria-label="Alto">
+<button id="add">Agregar</button>
+</div>
+<div class="row"><button class="pri" id="reset">Reiniciar tablero</button></div>
+</div>
+
+<div class="card">
+<div class="row">
+<span class="mut">Al tocar:</span>
+<button id="m-e" class="on">Vacío</button><button id="m-h">Figura</button><button id="m-x">Borrar</button>
+</div>
+<div id="grid"></div>
+<div id="msg" class="mut"></div>
+<p class="mut">Color: probabilidad de figura. El borde azul marca la mejor casilla para excavar. Las figuras se cuentan por tamaño (ancho×alto, en cualquier orientación).</p>
+</div>
+</main>
+<script>
+const R=6,C=7,N=R*C;
+let cells=new Array(N).fill(0),tr=[{w:2,h:2,n:1}],mode=1,prob=null,best=[];
+const $=id=>document.getElementById(id);
+
+function addT(w,h){
+  w=Math.max(1,Math.min(7,+w||1));h=Math.max(1,Math.min(7,+h||1));
+  if(w>C&&h>C)return;
+  const k=tr.find(t=>(t.w==w&&t.h==h)||(t.w==h&&t.h==w));
+  k?k.n++:tr.push({w,h,n:1});renderList();solve();
+}
+function renderList(){
+  $('list').innerHTML=tr.map((t,i)=>`<div class="row tr"><b>${t.w}×${t.h}</b><span><button data-i="${i}" data-d="-1">−</button> ${t.n} <button data-i="${i}" data-d="1">+</button></span></div>`).join('')||'<p class="mut">Agrega al menos una figura.</p>';
+}
+$('list').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;
+  const t=tr[+b.dataset.i];t.n+=+b.dataset.d;if(t.n<1)tr.splice(+b.dataset.i,1);renderList();solve();};
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const[w,h]=b.dataset.q.split('x');addT(w,h)});
+$('add').onclick=()=>addT($('w').value,$('h').value);
+$('reset').onclick=()=>{cells.fill(0);solve()};
+[['m-e',1],['m-h',2],['m-x',0]].forEach(([id,m])=>$(id).onclick=()=>{mode=m;['m-e','m-h','m-x'].forEach(x=>$(x).classList.toggle('on',x==id))});
+
+function solve(){
+  const items=[];
+  [...tr].sort((a,b)=>b.w*b.h-a.w*a.h).forEach(t=>{for(let i=0;i<t.n;i++)items.push({w:t.w,h:t.h})});
+  prob=null;best=[];const msg=$('msg');msg.textContent='';
+  if(!items.length){render();return}
+  if(items.reduce((s,t)=>s+t.w*t.h,0)>N){msg.textContent='Las figuras no caben en 7×6.';render();return}
+  const pl=items.map(it=>{
+    const out=[],seen=new Set();
+    for(const [w,h] of [[it.w,it.h],[it.h,it.w]]){
+      if(seen.has(w+'x'+h))continue;seen.add(w+'x'+h);
+      for(let r=0;r+h<=R;r++)for(let c=0;c+w<=C;c++){
+        let lo=0,hi=0,idx=[],ok=true;
+        for(let y=r;y<r+h&&ok;y++)for(let x=c;x<c+w;x++){
+          const k=y*C+x;if(cells[k]==1){ok=false;break}
+          idx.push(k);k<21?lo|=1<<k:hi|=1<<(k-21);
+        }
+        if(ok)out.push({lo,hi,idx});
+      }
+    }
+    return out;
+  });
+  let hl=0,hh=0;cells.forEach((v,k)=>{if(v==2)k<21?hl|=1<<k:hh|=1<<(k-21)});
+  const cnt=pl.map(p=>new Array(p.length).fill(0)),path=[];
+  let total=0,nodes=0,abort=false;
+  (function rec(i,lo,hi,from){
+    if(abort)return;
+    if(i==items.length){
+      if((lo&hl)!=hl||(hi&hh)!=hh)return;
+      total++;for(let j=0;j<i;j++)cnt[j][path[j]]++;return;
+    }
+    if(++nodes>6e6){abort=true;return}
+    const p=pl[i],same=i+1<items.length&&items[i+1].w==items[i].w&&items[i+1].h==items[i].h;
+    for(let q=from;q<p.length;q++){
+      const m=p[q];if((m.lo&lo)|(m.hi&hi))continue;
+      path[i]=q;rec(i+1,lo|m.lo,hi|m.hi,(i+1<items.length&&items[i+1].w==items[i].w&&items[i+1].h==items[i].h)?q+1:0);
+    }
+  })(0,0,0,0);
+  if(abort){msg.textContent='Demasiado complejo: reduce la cantidad de figuras.';render();return}
+  if(!total){msg.textContent='Esa combinación es imposible. Revisa las marcas.';render();return}
+  prob=new Array(N).fill(0);
+  pl.forEach((p,j)=>p.forEach((m,q)=>{const c=cnt[j][q];if(c)m.idx.forEach(k=>prob[k]+=c)}));
+  prob=prob.map(v=>v/total);
+  let mx=-1;cells.forEach((v,k)=>{if(v==0&&prob[k]>mx+1e-12)mx=prob[k]});
+  cells.forEach((v,k)=>{if(v==0&&Math.abs(prob[k]-mx)<1e-9)best.push(k)});
+  render();
+}
+function render(){
+  $('grid').innerHTML=cells.map((v,k)=>{
+    const p=prob?prob[k]:null,cl=['cell'];
+    if(v==1)cl.push('e');if(v==2)cl.push('h');if(best.includes(k))cl.push('best');
+    const bg=p==null?'':`background:hsl(${Math.round(210-210*p)} 75% ${Math.round(88-33*p)}%)`;
+    return `<button class="${cl.join(' ')}" data-k="${k}" style="${v?'':bg}">${v==1?'·':v==2?'★':p==null?'':Math.round(p*100)+'%'}</button>`}).join('');
+}
+$('grid').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;
+  const k=+b.dataset.k;cells[k]=cells[k]==mode?0:mode;solve();};
+renderList();solve();
+</script>
+</body>
+</html>
