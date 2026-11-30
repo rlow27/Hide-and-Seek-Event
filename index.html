@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Treasure Hunt Solver 7×6</title>
+<title>Treasure Hunt Solver</title>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 --bg:#f4f5f7;--card:#fff;--tx:#1b1e24;--mut:#6b7280;--bd:#d9dce2;--ac:#2f6fed;--acx:#fff}
@@ -13,24 +13,33 @@ body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,sans-
 main{max-width:520px;margin:0 auto;padding:16px}
 h1{font-size:20px;margin:0 0 12px}h2{font-size:15px;margin:0 0 8px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
-button,input{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 10px}
-button{cursor:pointer}button.on,button.pri{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+button,input,select{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 10px}
+button{cursor:pointer}button.pri{background:var(--ac);color:var(--acx);border-color:var(--ac)}
 input{width:56px}
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
 .tr{justify-content:space-between;border-bottom:1px solid var(--bd);padding:4px 0}
 .mut{color:var(--mut);font-size:13px}
-#grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.cell{aspect-ratio:1;padding:0;font-size:13px;font-weight:600;color:#111;background:var(--bg);border:2px solid var(--bd)}
+.lang{display:flex;gap:6px;margin:0 0 12px}.lang a{padding:4px 12px;border:1px solid var(--bd);border-radius:8px;color:var(--tx);text-decoration:none;font-size:13px}.lang a.cur{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+#grid{display:grid;gap:4px;margin-top:8px}
+.cell{aspect-ratio:1;padding:0;font-size:12px;font-weight:600;color:#111;background:var(--bg);border:2px solid var(--bd)}
 .cell.e{background:var(--bd)!important;color:var(--mut)}
-.cell.h{background:#e0a21b!important;color:#111}
+.cell.h{color:#111}
 .cell.best{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
 #msg{min-height:20px;margin-top:8px}
-.lang{display:flex;gap:6px;margin:0 0 12px}.lang a{padding:4px 12px;border:1px solid var(--bd);border-radius:8px;color:var(--tx);text-decoration:none;font-size:13px}.lang a.cur{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+#pop{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+#pop[hidden]{display:none}
+.sheet{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;width:100%;max-width:420px;max-height:85vh;overflow:auto}
+.sheet h3{margin:0 0 8px;font-size:15px}
+.sheet button.opt{display:block;width:100%;margin:6px 0;padding:10px;text-align:left}
+.ths{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.th{display:grid;gap:1px;padding:6px}
+.th i{display:block;width:8px;height:8px;background:var(--bd)}
+.th i.p{background:var(--ac)}.th i.o{background:#e0a21b}.th i.x{background:var(--mut);opacity:.5}
 </style>
 </head>
 <body>
 <main>
-<h1>⛏️ Treasure Hunt Solver · 7×6</h1>
+<h1>⛏️ Treasure Hunt Solver</h1>
 <div class="lang"><a class="cur">Español</a><a href="en/" target="_top">English</a></div>
 
 <div class="card">
@@ -41,99 +50,153 @@ input{width:56px}
 <button data-q="3x4">12 slots</button><button data-q="2x4">8 slots</button><button data-q="2x3">6 slots</button><button data-q="2x2">4 slots</button><button data-q="2x1">2 slots</button>
 </div>
 <div class="row">
-<input id="w" type="number" min="1" max="7" value="1" aria-label="Ancho"> ×
-<input id="h" type="number" min="1" max="7" value="1" aria-label="Alto">
+<input id="w" type="number" min="1" max="9" value="1" aria-label="Ancho"> ×
+<input id="h" type="number" min="1" max="9" value="1" aria-label="Alto">
 <button id="add">Agregar</button>
 </div>
 <div class="row"><button class="pri" id="reset">Reiniciar tablero</button></div>
 </div>
 
 <div class="card">
-<div class="row">
-<span class="mut">Al tocar:</span>
-<button id="m-e" class="on">Vacío</button><button id="m-h">Figura</button><button id="m-x">Borrar</button>
-</div>
+<div class="row"><label class="mut" for="size">Tamaño tablero</label><select id="size"><option value="6x5">6×5</option><option value="7x6" selected>7×6</option><option value="8x7">8×7</option><option value="9x8">9×8</option></select></div>
 <div id="grid"></div>
 <div id="msg" class="mut"></div>
-<p class="mut">Color: probabilidad de figura. El borde azul marca la mejor casilla para excavar. Las figuras se cuentan por tamaño (ancho×alto, en cualquier orientación).</p>
+<p class="mut">Toca una casilla para marcarla vacía o elegir la figura que encontraste y su posición. Color = probabilidad de figura. El borde azul marca la mejor casilla para excavar.</p>
 </div>
 </main>
+<div id="pop" hidden><div class="sheet" id="sheet"></div></div>
 <script>
-const R=6,C=7,N=R*C;
-let cells=new Array(N).fill(0),tr=[],mode=1,prob=null,best=[];
+let R=6,C=7,N=42,cells=new Array(N).fill(0),placed=[],tr=[],prob=null,best=[],pk=0;
 const $=id=>document.getElementById(id);
+const T={add:'Agrega al menos una figura.',fit:'Las figuras no caben en el espacio libre del tablero.',big:'Demasiado complejo: reduce la cantidad de figuras.',imp:'Esa combinación es imposible. Revisa las marcas.',done:'Todas las figuras están ubicadas.',t1:'Casilla: fila ',t2:', columna ',empty:'Vacío',rmf:'Quitar esta figura',rmm:'Quitar marca',where:'¿Dónde está? Elige la posición:',cancel:'Cancelar',none:'No hay figuras disponibles para esta casilla. Agrega figuras o revisa las marcas.'};
+const PAL=['#e0a21b','#e07a4a','#c77ad1','#4fb7ac','#8fb93f'];
+const key=(w,h)=>Math.min(w,h)+'x'+Math.max(w,h);
+const inP=(p,k)=>{const r=(k/C)|0,c=k%C;return r>=p.r&&r<p.r+p.h&&c>=p.c&&c<p.c+p.w};
+const ownerOf=k=>placed.findIndex(p=>inP(p,k));
+const SL={'3x4':12,'2x4':8,'2x3':6,'2x2':4,'1x3':3,'1x2':2};
+const lab=(w,h)=>SL[key(w,h)]?SL[key(w,h)]+' slots':w+'×'+h;
+const placedN=kk=>placed.filter(p=>p.key==kk).length;
 
 function addT(w,h){
-  w=Math.max(1,Math.min(7,+w||1));h=Math.max(1,Math.min(7,+h||1));
-  if(w>C&&h>C)return;
-  const k=tr.find(t=>(t.w==w&&t.h==h)||(t.w==h&&t.h==w));
+  w=Math.max(1,Math.min(9,+w||1));h=Math.max(1,Math.min(9,+h||1));
+  const k=tr.find(t=>key(t.w,t.h)==key(w,h));
   k?k.n++:tr.push({w,h,n:1});renderList();solve();
 }
+function fixPlaced(){
+  for(let i=placed.length-1;i>=0;i--){
+    const t=tr.find(x=>key(x.w,x.h)==placed[i].key);
+    if(!t||placedN(placed[i].key)>t.n)placed.splice(i,1);
+  }
+}
 function renderList(){
-  $('list').innerHTML=tr.map((t,i)=>`<div class="row tr"><b>${t.w}×${t.h}</b><span><button data-i="${i}" data-d="-1">−</button> ${t.n} <button data-i="${i}" data-d="1">+</button></span></div>`).join('')||'<p class="mut">Agrega al menos una figura.</p>';
+  $('list').innerHTML=tr.map((t,i)=>`<div class="row tr"><b>${lab(t.w,t.h)}</b><span><button data-i="${i}" data-d="-1">−</button> ${t.n} <button data-i="${i}" data-d="1">+</button></span></div>`).join('')||'<p class="mut">'+T.add+'</p>';
 }
 $('list').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;
-  const t=tr[+b.dataset.i];t.n+=+b.dataset.d;if(t.n<1)tr.splice(+b.dataset.i,1);renderList();solve();};
+  const t=tr[+b.dataset.i];t.n+=+b.dataset.d;if(t.n<1)tr.splice(+b.dataset.i,1);fixPlaced();renderList();solve();};
 document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const[w,h]=b.dataset.q.split('x');addT(w,h)});
 $('add').onclick=()=>addT($('w').value,$('h').value);
-$('reset').onclick=()=>{cells.fill(0);solve()};
-[['m-e',1],['m-h',2],['m-x',0]].forEach(([id,m])=>$(id).onclick=()=>{mode=m;['m-e','m-h','m-x'].forEach(x=>$(x).classList.toggle('on',x==id))});
+$('reset').onclick=()=>{cells.fill(0);placed=[];solve()};
+$('size').onchange=e=>{const[c,r]=e.target.value.split('x').map(Number);C=c;R=r;N=C*R;cells=new Array(N).fill(0);placed=[];solve()};
 
+function bit(m,k){m[(k/24)|0]|=1<<(k%24)}
 function solve(){
+  const own=new Array(N).fill(-1);placed.forEach((p,i)=>{for(let k=0;k<N;k++)if(inP(p,k))own[k]=i});
   const items=[];
-  [...tr].sort((a,b)=>b.w*b.h-a.w*a.h).forEach(t=>{for(let i=0;i<t.n;i++)items.push({w:t.w,h:t.h})});
+  tr.slice().sort((a,b)=>b.w*b.h-a.w*a.h).forEach(t=>{const n=t.n-placedN(key(t.w,t.h));for(let i=0;i<n;i++)items.push({w:t.w,h:t.h})});
   prob=null;best=[];const msg=$('msg');msg.textContent='';
-  if(!items.length){render();return}
-  if(items.reduce((s,t)=>s+t.w*t.h,0)>N){msg.textContent='Las figuras no caben en 7×6.';render();return}
+  if(!items.length){if(tr.length)msg.textContent=T.done;render(own);return}
+  const free=cells.filter((v,k)=>v==0&&own[k]<0).length;
+  if(items.reduce((s,t)=>s+t.w*t.h,0)>free){msg.textContent=T.fit;render(own);return}
   const pl=items.map(it=>{
     const out=[],seen=new Set();
     for(const [w,h] of [[it.w,it.h],[it.h,it.w]]){
       if(seen.has(w+'x'+h))continue;seen.add(w+'x'+h);
       for(let r=0;r+h<=R;r++)for(let c=0;c+w<=C;c++){
-        let lo=0,hi=0,idx=[],ok=true;
+        const m=[0,0,0],idx=[];let ok=true;
         for(let y=r;y<r+h&&ok;y++)for(let x=c;x<c+w;x++){
-          const k=y*C+x;if(cells[k]==1){ok=false;break}
-          idx.push(k);k<21?lo|=1<<k:hi|=1<<(k-21);
+          const k=y*C+x;if(cells[k]==1||own[k]>=0){ok=false;break}
+          idx.push(k);bit(m,k);
         }
-        if(ok)out.push({lo,hi,idx});
+        if(ok)out.push({m,idx});
       }
     }
     return out;
   });
-  let hl=0,hh=0;cells.forEach((v,k)=>{if(v==2)k<21?hl|=1<<k:hh|=1<<(k-21)});
   const cnt=pl.map(p=>new Array(p.length).fill(0)),path=[];
   let total=0,nodes=0,abort=false;
-  (function rec(i,lo,hi,from){
+  (function rec(i,a,b,c,from){
     if(abort)return;
-    if(i==items.length){
-      if((lo&hl)!=hl||(hi&hh)!=hh)return;
-      total++;for(let j=0;j<i;j++)cnt[j][path[j]]++;return;
-    }
+    if(i==items.length){total++;for(let j=0;j<i;j++)cnt[j][path[j]]++;return}
     if(++nodes>6e6){abort=true;return}
-    const p=pl[i],same=i+1<items.length&&items[i+1].w==items[i].w&&items[i+1].h==items[i].h;
+    const p=pl[i],nx=i+1<items.length&&items[i+1].w==items[i].w&&items[i+1].h==items[i].h;
     for(let q=from;q<p.length;q++){
-      const m=p[q];if((m.lo&lo)|(m.hi&hi))continue;
-      path[i]=q;rec(i+1,lo|m.lo,hi|m.hi,(i+1<items.length&&items[i+1].w==items[i].w&&items[i+1].h==items[i].h)?q+1:0);
+      const m=p[q].m;if((m[0]&a)|(m[1]&b)|(m[2]&c))continue;
+      path[i]=q;rec(i+1,a|m[0],b|m[1],c|m[2],nx?q+1:0);
     }
-  })(0,0,0,0);
-  if(abort){msg.textContent='Demasiado complejo: reduce la cantidad de figuras.';render();return}
-  if(!total){msg.textContent='Esa combinación es imposible. Revisa las marcas.';render();return}
+  })(0,0,0,0,0);
+  if(abort){msg.textContent=T.big;render(own);return}
+  if(!total){msg.textContent=T.imp;render(own);return}
   prob=new Array(N).fill(0);
   pl.forEach((p,j)=>p.forEach((m,q)=>{const c=cnt[j][q];if(c)m.idx.forEach(k=>prob[k]+=c)}));
   prob=prob.map(v=>v/total);
-  let mx=-1;cells.forEach((v,k)=>{if(v==0&&prob[k]>mx+1e-12)mx=prob[k]});
-  cells.forEach((v,k)=>{if(v==0&&Math.abs(prob[k]-mx)<1e-9)best.push(k)});
-  render();
+  let mx=-1;cells.forEach((v,k)=>{if(v==0&&own[k]<0&&prob[k]>mx+1e-12)mx=prob[k]});
+  cells.forEach((v,k)=>{if(v==0&&own[k]<0&&Math.abs(prob[k]-mx)<1e-9)best.push(k)});
+  render(own);
 }
-function render(){
-  $('grid').innerHTML=cells.map((v,k)=>{
-    const p=prob?prob[k]:null,cl=['cell'];
-    if(v==1)cl.push('e');if(v==2)cl.push('h');if(best.includes(k))cl.push('best');
-    const bg=p==null?'':`background:hsl(${Math.round(210-210*p)} 75% ${Math.round(88-33*p)}%)`;
-    return `<button class="${cl.join(' ')}" data-k="${k}" style="${v?'':bg}">${v==1?'·':v==2?'★':p==null?'':Math.round(p*100)+'%'}</button>`}).join('');
+function render(own){
+  const g=$('grid');g.style.gridTemplateColumns=`repeat(${C},1fr)`;
+  g.innerHTML=cells.map((v,k)=>{
+    const o=own[k],cl=['cell'];let st='',tx='';
+    if(o>=0){cl.push('h');st=`background:${PAL[o%PAL.length]}`;tx='★'}
+    else if(v==1){cl.push('e');tx='·'}
+    else{
+      if(best.includes(k))cl.push('best');
+      if(prob){const p=prob[k];st=`background:hsl(${Math.round(210-210*p)} 75% ${Math.round(88-33*p)}%)`;tx=Math.round(p*100)+'%'}
+    }
+    return `<button class="${cl.join(' ')}" data-k="${k}" style="${st}">${tx}</button>`}).join('');
 }
-$('grid').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;
-  const k=+b.dataset.k;cells[k]=cells[k]==mode?0:mode;solve();};
+
+function positions(kk,k){
+  const[a,b]=kk.split('x').map(Number),out=[],seen=new Set(),cr=(k/C)|0,cc=k%C;
+  for(const[w,h]of[[a,b],[b,a]]){
+    if(seen.has(w+'x'+h))continue;seen.add(w+'x'+h);
+    for(let r=Math.max(0,cr-h+1);r<=cr&&r+h<=R;r++)for(let c=Math.max(0,cc-w+1);c<=cc&&c+w<=C;c++){
+      let ok=true;
+      for(let y=r;y<r+h&&ok;y++)for(let x=c;x<c+w;x++){const q=y*C+x;if(cells[q]==1||ownerOf(q)>=0){ok=false;break}}
+      if(ok)out.push({r,c,w,h});
+    }
+  }
+  return out;
+}
+const title=k=>`<h3>${T.t1}${((k/C)|0)+1}${T.t2}${k%C+1}</h3>`;
+const cancel=`<button class="opt" data-a="x">${T.cancel}</button>`;
+function pop(h){$('sheet').innerHTML=h;$('pop').hidden=false}
+function open1(k){
+  pk=k;const o=ownerOf(k);
+  if(o>=0)return pop(title(k)+`<button class="opt" data-a="rm">${T.rmf}</button>`+cancel);
+  if(cells[k]==1)return pop(title(k)+`<button class="opt" data-a="un">${T.rmm}</button>`+cancel);
+  const ts=tr.filter(t=>t.n-placedN(key(t.w,t.h))>0&&positions(key(t.w,t.h),k).length);
+  pop(title(k)+`<button class="opt" data-a="e">${T.empty}</button>`+ts.map(t=>`<button class="opt" data-a="t" data-t="${key(t.w,t.h)}">${lab(t.w,t.h)}</button>`).join('')+(ts.length?'':`<p class="mut">${T.none}</p>`)+cancel);
+}
+function open3(kk){
+  const ps=positions(kk,pk);
+  pop(title(pk)+`<p><b>${lab(...kk.split('x'))}</b> · ${T.where}</p><div class="ths">`+ps.map((p,i)=>{
+    let s='';for(let q=0;q<N;q++){const y=(q/C)|0,x=q%C;
+      const c=(y>=p.r&&y<p.r+p.h&&x>=p.c&&x<p.c+p.w)?'p':cells[q]==1?'x':ownerOf(q)>=0?'o':'';s+=`<i class="${c}"></i>`}
+    return `<button class="th" data-a="p" data-t="${kk}" data-i="${i}" style="grid-template-columns:repeat(${C},8px)">${s}</button>`}).join('')+'</div>'+cancel);
+}
+$('grid').onclick=e=>{const b=e.target.closest('[data-k]');if(b)open1(+b.dataset.k)};
+$('pop').onclick=e=>{
+  if(e.target.id=='pop')return $('pop').hidden=true;
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a;
+  if(a=='x'){$('pop').hidden=true}
+  else if(a=='e'){cells[pk]=1;$('pop').hidden=true;solve()}
+  else if(a=='un'){cells[pk]=0;$('pop').hidden=true;solve()}
+  else if(a=='rm'){placed.splice(ownerOf(pk),1);$('pop').hidden=true;solve()}
+  else if(a=='t')open3(b.dataset.t);
+  else if(a=='p'){const p=positions(b.dataset.t,pk)[+b.dataset.i];placed.push({key:b.dataset.t,...p});$('pop').hidden=true;solve()}
+};
 renderList();solve();
 </script>
 </body>
