@@ -11,3 +11,6 @@ Have to add this in case you dont know the size of your shape:
 - 4 slots shapes are 2x2
 - 3 slots shapes are 3x1
 - 2 slots shapes are 2x1
+
+Changelog:
+- add more board sizes since I reach 8x7 board size
