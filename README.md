@@ -14,6 +14,6 @@ Have to add this in case you dont know the size of your shape:
 
 Changelog:
 - Added more board sizes since I reach 8x7 board size
-- Fixed the issue where the tool showed high percentaje on slots where cant be nothing
+- Fixed the issue where the tool showed high percentaje on slots where isnt possible to have a shape
 - Added a new way of interact with the cells and now you can make the program know when you find a complete shape
 This was also one of the things that cause the issue mentioned before
