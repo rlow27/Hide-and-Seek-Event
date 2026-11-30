@@ -13,4 +13,7 @@ Have to add this in case you dont know the size of your shape:
 - 2 slots shapes are 2x1
 
 Changelog:
-- add more board sizes since I reach 8x7 board size
+- Added more board sizes since I reach 8x7 board size
+- Fixed the issue where the tool showed high percentaje on slots where cant be nothing
+- Added a new way of interact with the cells and now you can make the program know when you find a complete shape
+This was also one of the things that cause the issue mentioned before
