@@ -2,6 +2,7 @@ Is a modification of a Tool made by ADJ-acent for the game Clash of Critters, I 
 
 - Video teaching how to use this tool:
 - https://youtu.be/ehMOor_w_fs
+- Link to the tool is at the right side
 
 Have to add this in case you dont know the size of your shape:
 - 12 slots shapes are 3x4
